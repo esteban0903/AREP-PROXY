@@ -1,5 +1,11 @@
 package com.secureapp;
 
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -26,20 +32,21 @@ private final String storedUser = "admin";
 private final String storedPassword = encoder.encode("1234");
 
 @GetMapping("/")
-public String index() {
-    return "Secure API running ";
+public Map<String, Object> index() {
+    return responseBody("ok", "Secure API running", null);
 }
 
 @GetMapping("/secure")
-public String secure() {
-    return "Acceso autorizado";
+public Map<String, Object> secure() {
+    return responseBody("ok", "Acceso autorizado", null);
 }
 
 @PostMapping("/login")
-public String login(@RequestBody User user, HttpServletRequest request) {
+public ResponseEntity<Map<String, Object>> login(@RequestBody User user, HttpServletRequest request) {
 
     if (user == null || user.getUsername() == null || user.getPassword() == null) {
-        return "Credenciales incorrectas ";
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(responseBody("error", "Credenciales incompletas", null));
     }
 
     if (user.getUsername().equals(storedUser) &&
@@ -59,10 +66,35 @@ public String login(@RequestBody User user, HttpServletRequest request) {
             context
         );
 
-        return "Login exitoso ✅";
+        return ResponseEntity.ok(responseBody("ok", "Login exitoso", user.getUsername()));
     }
 
-    return "Credenciales incorrectas ";
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(responseBody("error", "Credenciales incorrectas", null));
+}
+
+@PostMapping("/logout")
+public Map<String, Object> logout(HttpServletRequest request) {
+    SecurityContextHolder.clearContext();
+
+    if (request.getSession(false) != null) {
+        request.getSession(false).invalidate();
+    }
+
+    return responseBody("ok", "Sesion finalizada", null);
+}
+
+private Map<String, Object> responseBody(String status, String message, String user) {
+    Map<String, Object> response = new LinkedHashMap<>();
+    response.put("status", status);
+    response.put("message", message);
+    response.put("timestamp", Instant.now().toString());
+
+    if (user != null) {
+        response.put("user", user);
+    }
+
+    return response;
 }
 
 }

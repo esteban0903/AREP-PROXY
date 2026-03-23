@@ -342,7 +342,7 @@ Resultado: Acceso autorizado.
 - Rutas protegidas validadas en Postman
 - Flujo completo Apache + Spring operativo
 
----
+
 
 ## 🎥 Video de demostración
 
@@ -350,6 +350,26 @@ https://youtu.be/m543BTWLSSw
 
 ---
 
+---
+
+## ✅ Mejoras finales realizadas
+
+- Se dejó un solo flujo de autenticación por sesión (sin HTTP Basic).
+- El login ahora responde en JSON con estado y timestamp.
+- Se agregó endpoint `POST /logout` para cerrar sesión de forma explícita.
+- La ruta `/secure` se mantiene protegida y responde en JSON.
+
+### Evidencia en Postman
+
+Login exitoso con respuesta en JSON:
+
+![Login JSON](images/loginMejorado.png)
+
+Acceso autorizado a la ruta protegida:
+
+![Secure JSON](images/secureMejorado.png)
+
+---
 ## 🚀 Conclusión
 
 Se logró desplegar una aplicación segura en AWS con proxy en Apache, backend Spring Boot con SSL y autenticación básica funcional, validando el flujo completo por IP pública y por dominio.
